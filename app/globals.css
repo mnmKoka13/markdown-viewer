@@ -3,6 +3,18 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  
+  /* Sage theme colors */
+  --color-sage-50: #f6f8f6;
+  --color-sage-100: #e3ebe3;
+  --color-sage-200: #c7d6c7;
+  --color-sage-300: #a4bba4;
+  --color-sage-400: #7d9a7d;
+  --color-sage-500: #8fbc8f;
+  --color-sage-600: #6b8e6b;
+  --color-sage-700: #567356;
+  --color-sage-800: #475c47;
+  --color-sage-900: #3c4c3c;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -16,6 +28,45 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+}
+
+/* カスタムテーマクラス */
+.btn-sage {
+  background-color: var(--color-sage-500);
+  color: white;
+  transition: background-color 0.2s ease;
+}
+
+.btn-sage:hover {
+  background-color: var(--color-sage-600);
+}
+
+.bg-sage-500 {
+  background-color: var(--color-sage-500);
+}
+
+.bg-sage-600 {
+  background-color: var(--color-sage-600);
+}
+
+.text-sage-100 {
+  color: var(--color-sage-100);
+}
+
+.text-sage-200 {
+  color: var(--color-sage-200);
+}
+
+.text-sage-600 {
+  color: var(--color-sage-600);
+}
+
+.text-sage-600:hover {
+  color: var(--color-sage-800);
+}
+
+.hover-sage-50:hover {
+  background-color: var(--color-sage-50);
 }
 
 /* Markdown Content Styling */
@@ -104,7 +155,7 @@ body {
 
 .markdown-content ul > li::before {
   content: "•";
-  color: #3b82f6;
+  color: #8fbc8f;
   font-weight: bold;
   position: absolute;
   left: 0;
@@ -119,7 +170,7 @@ body {
 
 .markdown-content ol > li::before {
   content: counter(list-counter) ".";
-  color: #3b82f6;
+  color: #8fbc8f;
   font-weight: 600;
   position: absolute;
   left: 0;
@@ -147,7 +198,7 @@ body {
 }
 
 .markdown-content blockquote {
-  border-left: 4px solid #3b82f6;
+  border-left: 4px solid #8fbc8f;
   padding-left: 1rem;
   margin: 1rem 0;
   font-style: italic;
@@ -206,7 +257,7 @@ body {
 }
 
 .markdown-content a {
-  color: #3b82f6;
+  color: #8fbc8f;
   text-decoration: underline;
 }
 
@@ -224,7 +275,7 @@ body {
   .markdown-content blockquote {
     background-color: #1f2937;
     color: #9ca3af;
-    border-left-color: #3b82f6;
+    border-left-color: #8fbc8f;
   }
   
   .markdown-content code {
@@ -242,7 +293,7 @@ body {
   
   .markdown-content ul > li::before,
   .markdown-content ol > li::before {
-    color: #60a5fa;
+    color: #a4bba4;
   }
 }
 

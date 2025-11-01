@@ -40,25 +40,22 @@ export default async function MarkdownViewPage({ params }: Props) {
   const html = marked(content);
 
   return (
-    <main className="p-8 max-w-4xl mx-auto">
-      <div className="flex justify-between items-center mb-6 flex justify-end">
+    <div className="p-8 max-w-4xl mx-auto">
+      <div className="flex justify-between items-center mb-6">
+        <h1 className="text-3xl font-bold text-gray-800 dark:text-gray-200">
+          {decodeSlug}
+        </h1>
         <Link 
           href={`/edit/${encodeURIComponent(decodeSlug)}`}
-          className="bg-blue-500 hover:bg-blue-600 text-white font-semibold px-4 py-2 rounded-lg transition-colors mr-2"
+          className="btn-sage font-semibold px-4 py-2 rounded-lg"
         >
           編集
-        </Link>
-        <Link 
-          href={`/`}
-          className="bg-blue-500 hover:bg-blue-600 text-white font-semibold px-4 py-2 rounded-lg transition-colors"
-        >
-          TOPへ戻る
         </Link>
       </div>
       <div 
         className="markdown-content prose prose-lg max-w-none dark:prose-invert"
         dangerouslySetInnerHTML={{ __html: html }} 
       />
-    </main>
+    </div>
   );
 }

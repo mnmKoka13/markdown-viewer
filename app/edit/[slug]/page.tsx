@@ -109,16 +109,16 @@ export default function EditMarkdownPage({ params }: Props) {
 
   if (isLoading) {
     return (
-      <main className="max-w-7xl mx-auto p-4">
+      <div className="max-w-7xl mx-auto p-4">
         <div className="flex items-center justify-center h-96">
           <p className="text-xl text-gray-600 dark:text-gray-400">読み込み中...</p>
         </div>
-      </main>
+      </div>
     );
   }
 
   return (
-    <main className="max-w-7xl mx-auto p-4">
+    <div className="max-w-7xl mx-auto p-4">
       <h1 className="text-3xl font-bold mb-6 text-gray-800 dark:text-gray-200">Markdownを編集</h1>
 
       {/* タイトル入力欄 */}
@@ -167,11 +167,18 @@ export default function EditMarkdownPage({ params }: Props) {
         <button
           onClick={handleSave}
           disabled={isSaving}
-          className={`font-semibold px-6 py-3 rounded-lg transition-colors ${
+          className={`font-semibold px-6 py-3 rounded-lg transition-colors text-white ${
             isSaving
-              ? 'bg-gray-400 cursor-not-allowed text-white'
-              : 'bg-blue-500 hover:bg-blue-600 text-white'
+              ? 'bg-gray-400 cursor-not-allowed'
+              : ''
           }`}
+          style={isSaving ? {} : { backgroundColor: '#8fbc8f' }}
+          onMouseEnter={(e) => {
+            if (!isSaving) e.currentTarget.style.backgroundColor = '#6b8e6b';
+          }}
+          onMouseLeave={(e) => {
+            if (!isSaving) e.currentTarget.style.backgroundColor = '#8fbc8f';
+          }}
         >
           {isSaving ? '保存中...' : '保存'}
         </button>
@@ -194,6 +201,6 @@ export default function EditMarkdownPage({ params }: Props) {
           </p>
         )}
       </div>
-    </main>
+    </div>
   );
 }
