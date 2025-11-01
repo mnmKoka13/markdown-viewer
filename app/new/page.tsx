@@ -1,13 +1,36 @@
 "use client";
 
-import { useState } from "react"
+import { useState, useMemo } from "react"
+import { useRouter } from "next/navigation"
 import { marked } from "marked"
+import { markedHighlight } from "marked-highlight"
+import hljs from "highlight.js"
+import "highlight.js/styles/github-dark.css"
 import { saveMarkdown } from "../actions/saveMarkdown"
 
 export default function NewMarkdownPage() {
+  const router = useRouter();
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
   const [message, setMessage] = useState("");
+  const [isSaving, setIsSaving] = useState(false);
+
+  // markedの設定をメモ化
+  const configuredMarked = useMemo(() => {
+    marked.use(markedHighlight({
+      langPrefix: 'hljs language-',
+      highlight(code, lang) {
+        const language = hljs.getLanguage(lang) ? lang : 'plaintext';
+        return hljs.highlight(code, { language }).value;
+      }
+    }));
+    return marked;
+  }, []);
+
+  // プレビューHTMLをメモ化
+  const previewHtml = useMemo(() => {
+    return content ? configuredMarked(content) : '';
+  }, [content, configuredMarked]);
 
   const handleSave = async () => {
     if (!title.trim()) {
@@ -19,50 +42,103 @@ export default function NewMarkdownPage() {
       return;
     }
 
-    await saveMarkdown(title, content);
-    setMessage("✅ 保存しました！");
-    setTitle("");
-    setContent("");
+    try {
+      setIsSaving(true);
+      setMessage("💾 保存中...");
+      
+      await saveMarkdown(title, content);
+      setMessage("✅ 保存しました！TOP画面に戻ります...");
+      
+      // 1.5秒後にTOP画面に遷移
+      setTimeout(() => {
+        router.push("/");
+      }, 1500);
+      
+    } catch (error) {
+      console.error("保存エラー:", error);
+      setMessage("❌ 保存に失敗しました。もう一度お試しください。");
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   return (
-    <main className="max-w-2xl mx-auto p-4">
-      <h1 className="text-2xl font-bold mb-4">新しいMarkdownを作成</h1>
+    <main className="max-w-7xl mx-auto p-4">
+      <h1 className="text-3xl font-bold mb-6 text-gray-800 dark:text-gray-200">新しいMarkdownを作成</h1>
 
       {/* タイトル入力欄 */}
       <input
         type="text"
-        className="w-full p-2 border rounded mb-4"
+        className="w-full p-3 border rounded-lg mb-6 text-lg border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100"
         placeholder="タイトルを入力..."
         value={title}
         onChange={(e) => setTitle(e.target.value)}
       />
 
-      {/* Markdown入力欄 */}
-      <textarea
-        className="w-full h-64 p-2 border rounded"
-        placeholder="ここにMarkdownを入力..."
-        value={content}
-        onChange={(e) => setContent(e.target.value)}
-      />
+      {/* エディタとプレビューの並列表示 */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+        {/* Markdown入力欄 */}
+        <div>
+          <h2 className="text-xl font-semibold mb-3 text-gray-800 dark:text-gray-200">エディタ</h2>
+          <textarea
+            className="w-full h-96 p-3 border rounded-lg resize-none border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 font-mono text-sm"
+            placeholder="ここにMarkdownを入力..."
+            value={content}
+            onChange={(e) => setContent(e.target.value)}
+          />
+        </div>
 
-      {/* 保存ボタン */}
-      <button
-        onClick={handleSave}
-        className="bg-blue-500 hover:bg-blue-600 text-white font-semibold px-4 py-2 mt-4 rounded"
-      >
-        保存
-      </button>
+        {/* プレビュー表示 */}
+        <div>
+          <h2 className="text-xl font-semibold mb-3 text-gray-800 dark:text-gray-200">プレビュー</h2>
+          {content && (
+            <div
+              className="markdown-content prose prose-sm max-w-none dark:prose-invert border p-4 rounded-lg bg-gray-50 dark:bg-gray-800 border-gray-300 dark:border-gray-600 h-96 overflow-y-auto"
+              dangerouslySetInnerHTML={{ __html: previewHtml }}
+            />
+          )}
+          {!content && (
+            <div className="border p-4 rounded-lg bg-gray-50 dark:bg-gray-800 border-gray-300 dark:border-gray-600 h-96 flex items-center justify-center">
+              <p className="text-gray-500 dark:text-gray-400 text-center">
+                Markdownを入力するとプレビューが表示されます
+              </p>
+            </div>
+          )}
+        </div>
+      </div>
 
-      {/* メッセージ表示 */}
-      {message && <p className="text-green-600 mt-2">{message}</p>}
-
-      {/* プレビュー表示 */}
-      <h2 className="text-xl font-semibold mt-6 mb-2">プレビュー</h2>
-      <div
-        className="prose border p-3 rounded bg-gray-50"
-        dangerouslySetInnerHTML={{ __html: marked(content) }}
-      />
+      {/* 保存ボタンとメッセージ */}
+      <div className="flex items-center gap-4">
+        <button
+          onClick={handleSave}
+          disabled={isSaving}
+          className={`font-semibold px-6 py-3 rounded-lg transition-colors ${
+            isSaving
+              ? 'bg-gray-400 cursor-not-allowed text-white'
+              : 'bg-blue-500 hover:bg-blue-600 text-white'
+          }`}
+        >
+          {isSaving ? '保存中...' : '保存'}
+        </button>
+        <button
+          onClick={() => router.push("/")}
+          disabled={isSaving}
+          className="bg-gray-500 hover:bg-gray-600 disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-semibold px-6 py-3 rounded-lg transition-colors"
+        >
+          キャンセル
+        </button>
+        {message && (
+          <p className={`font-medium ${
+            message.includes('✅') 
+              ? 'text-green-600' 
+              : message.includes('❌') 
+                ? 'text-red-600' 
+                : 'text-blue-600'
+          }`}>
+            {message}
+          </p>
+        )}
+      </div>
     </main>
   );
 }

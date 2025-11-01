@@ -21,10 +21,11 @@ export default function HomePage() {
         <ul className="space-y-2 mb-6">
           {markdownFiles.map((file) => {
             const slug = file.replace(/\.md$/, "");
+            const encodedSlug = encodeURIComponent(slug); // ✅ エンコード！
             return (
               <li key={slug}>
                 <Link
-                  href={`/view/${slug}`}
+                  href={`/view/${encodedSlug}`}
                   className="text-blue-600 hover:text-blue-800 underline"
                 >
                   {slug}
